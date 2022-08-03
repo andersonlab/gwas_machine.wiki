@@ -33,7 +33,34 @@ In brief, the pipeline perform the following (sequential steps), which are:
 
 ### Merging IBDBR batches
 
-IBDBR 
+IBDBR data comes in the form of different batches which are first merged together before any QC is performed. These (old) batches are labelled as:
+`"b04","b06","b08","b09","b10","b12","b15","b17","b18","b19"` and most recently the (new) batch: `b20`.
+
+`merge_batches_ibdbr` is a function which takes the set of old batches and merges them together with the newest batch and stores them in `./data`. These files are merged together first as a VCF producing the output `./data/AllBatch.vcf.gz` and then converted temporarily to PLINK as `./data/AllBatch_tmp`.
+
+### Updating Sample IDs
+
+IBDBR data from different batches may result in multiple samples with the same sample IDs (FID and IID). In this situation we update the IDs using the function `update_sample_ids` by locating these samples and changing their IID to a value from 1-N to indicate their copy in the merged data. For instance the table below describes updating the IID of SP123 which was present across our merged data twice.
+```
+new_FID new_IID old_FID old_IID
+SP123 1 SP123 SP123  
+SP123 2 SP123 SP123
+```
+
+The output from this function is a file labelled: `./data/AllBatch`.
+
+### Keep Specific SNPs
+
+In the case when there are specific SNPs that may be QC'd from the final output that we would like to retain for some downstream bespoke analysis, this function will automatically keep track of these SNPs to include in the final output. Currently these SNPs included are:
+`chr16:50729870_C_CC`, `chr16:50729870_CC_C` and `AX-96079897`. Specifying additional SNPs can be done as described in the section **Specifying Non-Default QC Parameters**. 
+
+### Keep ATCG SNPs
+
+We use PLINK to take the merged data and only include SNPs that have an A,T,C or G allele. This is accomplished with the function `keep_atcg_snps()` along with the helper script: `scripts/1_rm_non_ATCG.R` which takes as input:
+The output from this function is a file labelled:  `./data/AllBatch_ATCG`.
+
+### Align to Positive Strand
+Next, the pipeline 
 
 ## Specifying Non-Default QC Parameters
 
