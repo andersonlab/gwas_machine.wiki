@@ -34,6 +34,8 @@ In brief, the pipeline perform the following (sequential steps), which are:
 7. Adding Gender Information
 8. Compare MAF with 1000G EUR
 9. Sex Discrepancies Check
+10. Remove Y Chromosome
+11.
 
 ### Merging IBDBR batches
 
@@ -80,7 +82,33 @@ Compare MAF with EUR 1000GP to deal with A/T vs C/G assignments and exclude A/T 
 
 ### Sex Discrepancies Check
 
-Check that the gender added by the phenotype file matches the genetics of the samples. For the X chr markers, we use the script: `./scripts/7_X_var.R` which takes as input arguements: 1. work_dir; 2. hwe threshold; 3. prefix of file input; 4.output file name and for the Y chr markers, we use the file `./scripts/7_Y_var.R`.
+Check that the gender added by the phenotype file matches the genetics of the samples. For the X chr markers, we use the script: `./scripts/7_X_var.R` which takes as input arguements: 1. work_dir; 2. hwe threshold; 3. prefix of file input; 4.output file name and for the Y chr markers, we use the file `./scripts/7_Y_var.R`. Further, this script will output with the helper script `./scripts/7_check_sex.R` which will output figures showing the confidence in the genetic sex checking.
+
+### Remove Y Chromosome
+
+Using the list generated in the function above, remove the Y chr variants, leading to the output file: `./data/AllBatch_ATCG_aligned_nodup_gender_flip_missinghh_nochry`.
+
+### Remove Samples and Variants with Low Call Rate
+
+This function uses the helper script `./scripts/9_callrate.R`.
+
+Output of this function is the file: `./data/AllBatch_ATCG_aligned_nodup_gender_flip_missinghh_nochry_scr0.8_vcr0.8_scr0.95_vcr0.98maf0.01`
+
+### Variant Missingness Across Studies
+
+This is done across the IBDBR "main" batches, `b04,b06,b15,b19,b20 `.
+
+### Removing Duplicate Samples
+
+### PCA
+
+### HWE
+
+### Heterozygosity
+
+### Split Cohort into Sub-Ancestry Groups
+
+### Liftover to Build 37
 
 ## Specifying Non-Default QC Parameters
 
