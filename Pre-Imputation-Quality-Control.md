@@ -30,6 +30,10 @@ In brief, the pipeline perform the following (sequential steps), which are:
 3. Keep Specific SNPs
 4. Keep only ATCG SNPs
 5. Aligning SNPs to Positive Strand
+6. Update Variant IDs
+7. Adding Gender Information
+8. Compare MAF with 1000G EUR
+9. Sex Discrepancies Check
 
 ### Merging IBDBR batches
 
@@ -60,7 +64,23 @@ We use PLINK to take the merged data and only include SNPs that have an A,T,C or
 The output from this function is a file labelled:  `./data/AllBatch_ATCG`.
 
 ### Align to Positive Strand
-Next, the pipeline 
+Next, we align the data to the positive strand, using BCFTOOLs fixref plugin within the function `align_positive_strand`. The output from this function gives us the file: `./data/AllBatch_ATCG_aligned`
+
+### Update Variant IDs
+
+Update variant ids (using chr:position_ref_alt). Remove duplicated variants - same Chr pos ref alt - remove ones with more missingness. This function uses the helper script  .`/scripts/5_rm_dup_var.R` which takes as input the aligned file `./data/AllBatch_ATCG_aligned` and outputs the file `./data/AllBatch_ATCG_aligned_nodup"`.
+
+### Add Gender Info
+
+Gender information to the samples is added with the helper script `scripts/5_add_gender.R`. This script takes as input the  `./data/AllBatch_ATCG_aligned_nodup` file from the previous step, and uses the phenotype file located in /`lustre/scratch123/hgi/mdt2/projects/ibdgwas_bioresource/phenotype_data/release_20220404/raw/IBD_BioRes_phenotypes_20220404.txt` to assign the gender. The output of this function is the file `./data/AllBatch_ATCG_aligned_nodup_gender`.
+
+### Compare Frequency with 1000G EUR
+
+Compare MAF with EUR 1000GP to deal with A/T vs C/G assignments and exclude A/T and C/G variants with MAF >0.45 (as they are hard to determine if they are incorrectly assigned). This function uses the helper script `./scripts/6_maf_comp.R`. The output of this function is: `./data/AllBatch_ATCG_aligned_nodup_gender_flip`
+
+### Sex Discrepancies Check
+
+Check that the gender added by the phenotype file matches the genetics of the samples. For the X chr markers, we use the script: `./scripts/7_X_var.R` which takes as input arguements: 1. work_dir; 2. hwe threshold; 3. prefix of file input; 4.output file name and for the Y chr markers, we use the file `./scripts/7_Y_var.R`.
 
 ## Specifying Non-Default QC Parameters
 
