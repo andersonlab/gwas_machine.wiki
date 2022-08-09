@@ -35,7 +35,7 @@ In brief, the pipeline perform the following (sequential steps), which are:
 8. Compare MAF with 1000G EUR
 9. Sex Discrepancies Check
 10. Remove Y Chromosome
-11.
+11. Variant Missingness Across Studies
 
 ### Merging IBDBR batches
 
@@ -96,7 +96,7 @@ Output of this function is the file: `./data/AllBatch_ATCG_aligned_nodup_gender_
 
 ### Variant Missingness Across Studies
 
-This is done across the IBDBR "main" batches, `b04,b06,b15,b19,b20 `.
+This is done across the IBDBR "main" batches, `b04,b06,b15,b19,b20 `. This function uses two helper scripts: `./scripts/11_sample_batch.R` and `./scripts/11_missing_per_study.R`. The first takes in 3 parameters for the helper script: 1. work_dir; 2. old batch id file; 3. new batch id. The latter helper script takes in three parameters: 1. work_dir; 2. batches investigated (only b04,b06,b15,b19,b20 were considered); 3. summary of variant missingness across batches; 4. file name of list of variants with missingness > 0.1 per study/batch.
 
 ### Removing Duplicate Samples
 
