@@ -36,6 +36,12 @@ In brief, the pipeline perform the following (sequential steps), which are:
 9. Sex Discrepancies Check
 10. Remove Y Chromosome
 11. Variant Missingness Across Studies
+12. Remove Duplicating Samples
+13. PCA
+14. HWE
+15. Heterozygosity
+16. Split Cohort into Sub-Ancestry Groups
+17. Liftover to Build 37
 
 ### Merging IBDBR batches
 
@@ -100,15 +106,28 @@ This is done across the IBDBR "main" batches, `b04,b06,b15,b19,b20 `. This funct
 
 ### Removing Duplicate Samples
 
+Check if there are duplicates (Kinship>=0.354), when sex are equal, keep the sample with largest call rate when sex don't match exclude all. For >1 pair duplicated samples, check pair combinations are detected. 1st-degree samples (Intra- Inter- study) Do not exclude but identify and report. For samples reported to be duplicates (same FID), but not estimated to be duplicates in our analysis, remove both; 2) for samples reported to be duplicates, and estimated to be duplicates, keep the one with highest call rate; 3) for duplicates not reported by UKIBDBR, but estimated to be duplicates here, select the one with highest call rate. This function will use a helper script `scripts/12_rm_dup_ind.R ` which contains 4 parameters: 1. work_dir; 2. prefix of file name of king's result (within and across family); 3. prefix of file(s); 4. output file name.
+
 ### PCA
+
+PCA analysis to estimate the ancestry (based on variants from autosome chromosomes, on duplicated samples). First, we remove variants in regions with high LD (using non-duplicated samples to calculate LD). Second, we keep independent SNPs, make sure these SNPs also in 1KG, then we combine 1KG with study sample. The PCA function uses the helper script: `scripts/13_keep_all_ancestry.R` with four parameters: 1. work_dir; 2. 1KG population file; 3. prefix of input file with duplicated samples; 4. prefix of input file with non-duplicated samples; 5. file name of PCA result.
 
 ### HWE
 
+Calculation of HWE P-value (in EUR only, using non-duplicated samples), and check whether variants with small P-value are more likely to show significance in Case/Control analysis. First, start with the calculation of HWE P-value (in EUR only) in CD and UC seperately (this is to avoid removing SNPs associated with CD but not UC, or vice-versa). Next, check whether variants with significant HWE P-value also have significant GWAS P-value, and found most of such variants are in MHC region. This will use the helper script `scripts/14_check_hwe.R`
+with three parameters: 1. work_dir; 2. prefix of input file(s); 3. IBD GWAS summary statistics from de Lange et al. Then get get SNPs not in MHC region but with HWE P-value < 1e-12 (1e-12 is used since they are cases). This is done using the helper script `scripts/14_get_hwe.R which has three parameters: 1. work_dir; 2. prefix of input file(s); 3. output file name (list of variants with extreme HWE P-value). Lastly, we remove SNPs which did not pass HWE test.
+..
 ### Heterozygosity
+
+Heterozygosity +/-  4SD (in EUR, SAS and AFR only, others have small sample size, threshold of Heterozygosity is determined based on non-duplicated samples). Here we use the helper script `scripts/15_rm_het.R` with three parameters: 1. work_dir; 2. ancestry; 3. list of non-duplicated samples. 
 
 ### Split Cohort into Sub-Ancestry Groups
 
+Split cohort into broad ancestry sets, Exclude monomorphic variants.
+
 ### Liftover to Build 37
+
+Update to B37 (liftover) and double check with b37 fasta file, need to do this since Sanger imputation requires b37
 
 ## Specifying Non-Default QC Parameters
 
@@ -118,7 +137,4 @@ This file looks like:
 
 The possible default parameters that can be changed are:
 
-WIP -- talk to the team (and Tobi) about specific parameters that he and others might wish to be changed.
-
-
-
+WIP -- talk to the team (and Tobi) about specific parameters that he and others might wish to be changed for the single cell eQTL data for instance.
