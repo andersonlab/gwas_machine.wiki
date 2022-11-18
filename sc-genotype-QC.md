@@ -26,10 +26,34 @@ Output: `list_indel_var_exclude` which gives a list of the SNPs excluded & `merg
 
 # align_positive_strand
 
-Aligns all SNPs to positive strand by first recoding to a VCF then using BCFTOOLs plugin
+Aligns all SNPs to positive strand by first recoding to a VCF then using BCFTOOLs plugin and converting back to plink
 
 Input: `merged_plates_ATCG`
-Output: `merged_plates_ATCG.vcf`, `merged_plates_ATCG_aligned.vcf.gz` and a log file from the alignment `alignment.log`
+Output: `merged_plates_ATCG.vcf`, `merged_plates_ATCG_aligned.vcf.gz` a log file from the alignment `alignment.log`, then a series of PLINK files `merged_plates_ATCG_aligned` 
+
+# update_variant_IDs
+
+Update variant ids (using chr:position_ref_alt); Remove duplicated variants (same Chr pos ref alt, remove ones with more missingness)
+
+Input: `merged_plates_ATCG_aligned`
+Output: Sample based missing data reported to `merged_plates_ATCG_aligned.imiss`, and variant-based missing data report written
+to `merged_plates_ATCG_aligned.lmiss`
+
+# remove_duplicated_variants
+
+For duplicated variants(same chr, pos, ref, alt), remove the one with more missingness, for variants with same missingness, keep the first one
+
+Input: 
+Output:
+
+# flip_allele_maf_1000G
+
+# sex_discrepancies_check
+
+# remove_y_chr
+
+# check_and_remove_duplicates
+
 
 
 
